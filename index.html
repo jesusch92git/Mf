@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💖 Te Quiero, Mi Amor 💖</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Georgia', serif;
+  background: linear-gradient(135deg, #c2185b, #e91e8c, #ff6b9d);
+  overflow: hidden;
+  position: relative;
+}
+h1 {
+  font-size: 2em;
+  color: white;
+  text-shadow: 0 2px 15px rgba(0,0,0,0.3);
+  text-align: center;
+  margin-bottom: 30px;
+  z-index: 10;
+  position: relative;
+  animation: pulso 2s infinite;
+}
+@keyframes pulso {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+.btn-principal {
+  font-size: 1.4em;
+  padding: 18px 45px;
+  background: rgba(255,255,255,0.15);
+  color: white;
+  border: 2px solid rgba(255,255,255,0.6);
+  border-radius: 50px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: all 0.3s;
+  z-index: 10;
+  position: relative;
+  font-family: 'Georgia', serif;
+  letter-spacing: 1px;
+}
+.btn-principal:hover { background: rgba(255,255,255,0.25); transform: scale(1.05); }
+.btn-principal:active { transform: scale(0.97); }
+.frase {
+  position: absolute;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255,255,255,0.95);
+  font-size: 1.1em;
+  text-align: center;
+  max-width: 85%;
+  font-style: italic;
+  text-shadow: 0 1px 8px rgba(0,0,0,0.3);
+  z-index: 10;
+  transition: opacity 0.5s;
+  min-height: 2em;
+}
+.musica-hint {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  color: rgba(255,255,255,0.7);
+  font-size: 0.78em;
+  z-index: 10;
+  font-family: sans-serif;
+  text-align: right;
+  line-height: 1.5;
+}
+.beso {
+  position: absolute;
+  font-size: 48px;
+  pointer-events: none;
+  animation: flotar 4.5s ease-in-out forwards;
+  z-index: 5;
+}
+@keyframes flotar {
+  0%   { transform: translateY(80px) scale(0.3) rotate(0deg); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { transform: translateY(-110vh) scale(1.8) rotate(25deg); opacity: 0; }
+}
+.onda {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.3);
+  animation: expandir 2s ease-out forwards;
+  pointer-events: none;
+  z-index: 4;
+}
+@keyframes expandir {
+  from { width: 0; height: 0; opacity: 0.8; }
+  to   { width: 300px; height: 300px; opacity: 0; margin: -150px; }
+}
+</style>
+</head>
+<body>
+
+<div class="musica-hint">
+  🎵 Música de fondo<br>
+  <small id="estado-musica">Toca para activar</small>
+</div>
+
+<h1>💖 Hola, mi amor 💖</h1>
+<button class="btn-principal" id="btn">Toca aquí mi vida 😏</button>
+<div class="frase" id="frase"></div>
+
+<!-- Música de fondo suave, volumen muy bajo -->
+<audio id="musica" loop>
+  <source src="https://www.dropbox.com/scl/fi/a7jxwj5i4xe6r5f2f3stz/velvet_curtains_drawn.mp3?rlkey=ylp2a1pnebgekvamtf83u5i5t&st=549i9ebm&raw=1" type="audio/mpeg">
+</audio>
+
+<!-- Audio de voz grabada -->
+<audio id="voz"></audio>
+
+<script>
+const btn = document.getElementById('btn');
+const musica = document.getElementById('musica');
+const vozEl = document.getElementById('voz');
+const fraseEl = document.getElementById('frase');
+const estadoEl = document.getElementById('estado-musica');
+let musicaIniciada = false;
+let indice = 0;
+
+const pares = [
+  { frase: "Por mula, mi amor… ven acá…",                       audio: "https://www.dropbox.com/scl/fi/ux7sqk7ecv4k1dextmuuj/audio-1.mp3?rlkey=nsxbm9j7iwt9i8p4fzjsi3ssh&st=1qi13fwg&raw=1" },
+  { frase: "Mírame así otra vez… y no respondo…",               audio: "https://www.dropbox.com/scl/fi/gacum9uq1dqaxwkuhs3ja/audio-2.mp3?rlkey=8tpgu6tkrs3ecvh29bdnv7aar&st=8ewozp8p&raw=1" },
+  { frase: "Mira nada más quién llegó… justo a tiempo…",        audio: "https://www.dropbox.com/scl/fi/vg4sfmg2oows0lrdqjity/audio-3.mp3?rlkey=a8iwalpual9j37ih7olu8g821&st=0ojxqlpb&raw=1" },
+  { frase: "Acércate despacito… no tengas miedo…",              audio: "https://www.dropbox.com/scl/fi/d9r4kvel73wap6rw3jt9a/audio-4.mp3?rlkey=wsuams6qyvdv5fuy58vqdv6kw&st=qqin2sf1&raw=1" },
+  { frase: "Así… justo así me gustas…",                         audio: "https://www.dropbox.com/scl/fi/1v1susa02scnedmneb0i0/audio-5.mp3?rlkey=e9oki4vub9mlyzx86o1sdoeq9&st=0k9o4142&raw=1" },
+  { frase: "No juegues conmigo… o te robo un beso…",            audio: "https://www.dropbox.com/scl/fi/d4qb6ls57ak1skaljh01g/audio-6.mp3?rlkey=p3ekjo1wbv0jsrddbrgx134ow&st=gku06c7k&raw=1" },
+  { frase: "Te ves demasiado bonita hoy…",                      audio: "https://www.dropbox.com/scl/fi/cdt0txo89kbct2e8zb02m/audio-7.mp3?rlkey=w3gej781k2b0txlrmtk5iguxc&st=f9zbv8x9&raw=1" },
+  { frase: "Siempre apareces… justo cuando pensaba en ti…",     audio: "https://www.dropbox.com/scl/fi/hzc9g5u3y94z8lmj2s0uk/audio-8.mp3?rlkey=gup9fm0dgmtogb1ki7v8f29to&st=dlj8yljt&raw=1" },
+  { frase: "Ven… déjame consentirte un poquito…",               audio: "https://www.dropbox.com/scl/fi/46kugteofdujnnnz1oe8h/audio-9.mp3?rlkey=z98gw2xeibm0p5m21r513o6vy&st=vs77cgxu&raw=1" },
+  { frase: "Si te quedas conmigo… te ganas otro beso…",         audio: "https://www.dropbox.com/scl/fi/k5sfy311b1br3bclq216e/audio-10.mp3?rlkey=9m301jxrjdq56nqts6ouz0i2p&st=007i3ggd&raw=1" }
+];
+
+function iniciarMusica() {
+  if (!musicaIniciada) {
+    musica.volume = 0.05; // muy bajito para no tapar la voz
+    musica.play().then(() => {
+      estadoEl.textContent = "Sonando ♪";
+      musicaIniciada = true;
+    }).catch(() => {
+      estadoEl.textContent = "Autoplay bloqueado";
+    });
+  }
+}
+
+function crearBeso() {
+  const emojis = ['💋','💖','🌹','😘','✨','💕','🌸','😈'];
+  for (let i = 0; i < 14; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'beso';
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.left = (Math.random() * 100) + 'vw';
+      el.style.bottom = '0';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4600);
+    }, i * 110);
+  }
+}
+
+function crearOnda(x, y) {
+  const el = document.createElement('div');
+  el.className = 'onda';
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2100);
+}
+
+btn.addEventListener('click', (e) => {
+  iniciarMusica();
+
+  const par = pares[indice];
+
+  fraseEl.style.opacity = '0';
+  setTimeout(() => {
+    fraseEl.textContent = '❝ ' + par.frase + ' ❞';
+    fraseEl.style.opacity = '1';
+  }, 200);
+
+  // Bajar música mientras habla, subir después
+  musica.volume = 0.04;
+  vozEl.pause();
+  vozEl.src = par.audio;
+  vozEl.load();
+  vozEl.play().catch(() => {});
+  vozEl.onended = () => { musica.volume = 0.08; };
+
+  indice = (indice + 1) % pares.length;
+
+  crearBeso();
+  crearOnda(e.clientX, e.clientY);
+  const h = Math.random() * 20 + 330;
+  document.body.style.background = `linear-gradient(135deg, hsl(${h},70%,35%), hsl(${h+15},75%,55%), hsl(${h+30},80%,70%))`;
+});
+</script>
+</body>
+</html>
